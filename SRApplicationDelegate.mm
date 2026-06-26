@@ -74,7 +74,7 @@
 				if(mainModeNum == j)
 				{
 					mainItem = item;
-					[item setState: NSOnState];	
+					[item setState: NSControlStateValueOn];
 				}
 				[displayMenuItems addObject: item];
 				[item release];
@@ -158,7 +158,7 @@
 				if(mainModeNum == j)
 				{
 					mainItem = item;
-					[item setState: NSOnState];	
+					[item setState: NSControlStateValueOn];
 				}
 				[displayMenuItems addObject: item];
 				[item release];
@@ -242,15 +242,13 @@
 {
 //	NSLog(@"Finished launching");
 	statusItem = [[[NSStatusBar systemStatusBar] statusItemWithLength: NSSquareStatusItemLength] retain];
-	
-	NSImage* statusImage = [NSImage imageNamed: @"StatusIcon"];
-	[statusItem setImage: statusImage];
-	[statusItem setHighlightMode: YES];
 
-  BOOL supportsDarkMenu = !(floor(NSAppKitVersionNumber) < 1343);  // NSAppKitVersionNumber10_10
-  if (supportsDarkMenu) {
-    [[statusItem image] setTemplate:YES];
-  }
+	NSImage* statusImage = [NSImage imageNamed: @"StatusIcon"];
+	// macOS 10.10+: a status item draws through its button. A template image is
+	// auto-tinted for light/dark menu bars, so we no longer need the old
+	// NSAppKitVersionNumber dark-mode gate or the deprecated setHighlightMode:.
+	[statusImage setTemplate: YES];
+	statusItem.button.image = statusImage;
 
 	[self refreshStatusMenu];
 	

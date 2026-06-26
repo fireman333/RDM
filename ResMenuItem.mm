@@ -24,7 +24,10 @@
 		
 		refreshRate = mode->derived.freq;
 		
-		colorDepth = (mode->derived.depth == 4) ? 32 : 16;
+		// macOS no longer exposes sub-32-bit display modes, and the legacy
+		// `derived.depth` code drifted (reads 8, not the old 4) on recent macOS.
+		// Treat every mode as 32-bit; the bit-depth field is vestigial here.
+		colorDepth = 32;
 		
 		
 		NSString* title;

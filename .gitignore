@@ -1,0 +1,10 @@
+# Build artifacts
+*.o
+*.o.tmp
+*.icns
+SetResX
+RDM.app/
+pkgroot/
+dmgroot/
+*.pkg
+*.dmg

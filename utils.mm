@@ -25,10 +25,21 @@ void CopyAllDisplayModes(CGDirectDisplayID display, modes_D4** modes, int* cnt)
 	}
 }
 
-void SetDisplayModeNum(CGDirectDisplayID display, int modeNum)
+bool SetDisplayModeNum(CGDirectDisplayID display, int modeNum)
 {
 	CGDisplayConfigRef config;
-	CGBeginDisplayConfiguration(&config);
+	CGError err = CGBeginDisplayConfiguration(&config);
+	if(err != kCGErrorSuccess)
+	{
+		fprintf(stderr, "RDM: CGBeginDisplayConfiguration failed (CGError %d)\n", err);
+		return false;
+	}
 	CGSConfigureDisplayMode(config, display, modeNum);
-	CGCompleteDisplayConfiguration(config, kCGConfigurePermanently);
+	// kCGConfigurePermanently keeps the original RDM behaviour: the chosen mode
+	// survives logout/reboot. The config token is consumed by Complete, so on
+	// failure we just report it (it cannot be cancelled afterwards).
+	err = CGCompleteDisplayConfiguration(config, kCGConfigurePermanently);
+	if(err != kCGErrorSuccess)
+		fprintf(stderr, "RDM: CGCompleteDisplayConfiguration failed (CGError %d)\n", err);
+	return err == kCGErrorSuccess;
 }

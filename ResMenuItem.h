@@ -1,5 +1,6 @@
 
 
+#import <CoreGraphics/CoreGraphics.h>
 
 static inline CFDictionaryRef CGDisplayModeGetDictionary(CGDisplayModeRef mode) {
     CFDictionaryRef infoDict = ((CFDictionaryRef *)mode)[2]; // DIRTY, dirty, smelly, no good very bad hack

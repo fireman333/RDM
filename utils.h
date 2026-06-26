@@ -1,4 +1,5 @@
 
+#import <CoreGraphics/CoreGraphics.h>
 
 typedef union
 {
@@ -31,5 +32,5 @@ extern "C"
 
 
 void CopyAllDisplayModes(CGDirectDisplayID display, modes_D4** modes, int* cnt);
-void SetDisplayModeNum(CGDirectDisplayID display, int modeNum);
+bool SetDisplayModeNum(CGDirectDisplayID display, int modeNum);
 

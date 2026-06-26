@@ -3,11 +3,15 @@
 PREFIX=/usr
 IDENTIFIER=net.alkalay.RDM
 
-VERSION=2.2
+VERSION=2.3
 
-CC=llvm-g++
+CC=clang++
 PACKAGE_BUILD=/usr/bin/pkgbuild
-ARCH_FLAGS=-arch x86_64
+# Universal binary: runs natively on Apple Silicon (arm64) and Intel (x86_64).
+ARCH_FLAGS=-arch arm64 -arch x86_64
+# Build against a baseline that still has the AppKit/CoreGraphics symbols used here.
+MIN_VERSION=-mmacosx-version-min=10.13
+CFLAGS+=$(MIN_VERSION) -Wno-deprecated-declarations
 
 .PHONY: build
 
@@ -19,10 +23,12 @@ RDM.app: SetResX Resources Info.plist monitor.icns
 	rm RDM.app/Contents/Resources/StatusIcon_sel.png
 	rm RDM.app/Contents/Resources/StatusIcon_sel@2x.png
 	mv monitor.icns RDM.app/Contents/Resources
+	# Ad-hoc sign so Gatekeeper lets a locally built bundle launch (no Developer ID).
+	codesign --force --deep --sign - RDM.app
 
 
-SetResX: main.o SRApplicationDelegate.o ResMenuItem.o cmdline.o utils.o 
-	$(CC) $^ -o $@ $(ARCH_FLAGS) -framework Foundation -framework ApplicationServices -framework AppKit 
+SetResX: main.o SRApplicationDelegate.o ResMenuItem.o cmdline.o utils.o
+	$(CC) $^ -o $@ $(ARCH_FLAGS) $(MIN_VERSION) -framework Foundation -framework ApplicationServices -framework AppKit
 
 
 clean:
